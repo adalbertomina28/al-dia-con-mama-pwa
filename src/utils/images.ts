@@ -102,3 +102,14 @@ export async function getSignedImageUrl(
 
   return data.signedUrl;
 }
+
+/**
+ * Elimina una imagen del bucket privado `med-files`.
+ */
+export async function deleteMedImage(path: string | null | undefined): Promise<void> {
+  if (!path || path.startsWith('http://') || path.startsWith('https://')) return;
+  const { error } = await supabase.storage.from(STORAGE_BUCKET).remove([path]);
+  if (error) {
+    console.error('No se pudo eliminar la imagen anterior:', error.message);
+  }
+}

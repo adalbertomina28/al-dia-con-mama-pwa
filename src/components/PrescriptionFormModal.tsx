@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { X, Camera, Loader2, FilePlus2 } from 'lucide-react';
+import { X, Camera, Image as ImageIcon, Trash2, Loader2, FilePlus2 } from 'lucide-react';
 import type { PrescriptionFormInput } from '../hooks/useMedicationsData';
 import { getTodayISO } from '../utils/inventory';
 
@@ -118,25 +118,59 @@ export function PrescriptionFormModal({
             </span>
           </label>
 
-          <div>
-            <label className="block text-sm font-medium text-stone-800 mb-1">
-              Foto de la receta
-            </label>
-            <label className="min-h-12 px-4 rounded-xl border border-dashed border-stone-300 bg-stone-50 hover:bg-stone-100 flex items-center justify-center gap-2 text-sm font-medium text-stone-700 cursor-pointer">
-              <Camera className="w-5 h-5 text-teal-700" />
-              <span>
-                {fotoFile
-                  ? `Seleccionada: ${fotoFile.name}`
-                  : 'Tomar o subir foto de la receta'}
-              </span>
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                onChange={(e) => setFotoFile(e.target.files?.[0] ?? null)}
-              />
-            </label>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-medium text-stone-800">
+                Foto de la receta
+              </label>
+              {fotoFile && (
+                <button
+                  type="button"
+                  onClick={() => setFotoFile(null)}
+                  className="min-h-8 px-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Quitar
+                </button>
+              )}
+            </div>
+
+            {fotoFile && (
+              <p className="text-xs text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-3 py-1.5 truncate">
+                Archivo seleccionado: {fotoFile.name}
+              </p>
+            )}
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="min-h-12 px-3 rounded-xl border border-dashed border-stone-300 bg-stone-50 hover:bg-stone-100 flex items-center justify-center gap-2 text-sm font-medium text-stone-700 cursor-pointer">
+                <Camera className="w-4 h-4 text-teal-700 shrink-0" />
+                <span>Tomar foto</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  onChange={(e) => {
+                    setFotoFile(e.target.files?.[0] ?? null);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+
+              <label className="min-h-12 px-3 rounded-xl border border-dashed border-stone-300 bg-stone-50 hover:bg-stone-100 flex items-center justify-center gap-2 text-sm font-medium text-stone-700 cursor-pointer">
+                <ImageIcon className="w-4 h-4 text-teal-700 shrink-0" />
+                <span>Galería</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    setFotoFile(e.target.files?.[0] ?? null);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
           </div>
 
           {error && (

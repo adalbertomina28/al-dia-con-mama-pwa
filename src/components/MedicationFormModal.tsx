@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
-import { X, Camera, Loader2, Save } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { X, Camera, Image as ImageIcon, Trash2, Loader2, Save } from 'lucide-react';
 import type { MedicationType, MedicationWithDetails } from '../types/database';
 import type { MedicationFormInput } from '../hooks/useMedicationsData';
+import { SignedImage } from './SignedImage';
 
 interface MedicationFormModalProps {
   initialMedication?: MedicationWithDetails | null;
@@ -43,8 +44,37 @@ export function MedicationFormModal({
     String(initialMedication?.inventory?.umbral_alerta_dias ?? 5)
   );
   const [fotoFile, setFotoFile] = useState<File | null>(null);
+  const [fotoPreviewUrl, setFotoPreviewUrl] = useState<string | null>(null);
+  const [removeExistingFoto, setRemoveExistingFoto] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!fotoFile) {
+      setFotoPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(fotoFile);
+    setFotoPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [fotoFile]);
+
+  const hasExistingPhoto =
+    Boolean(initialMedication?.foto_caja_url) && !removeExistingFoto;
+  const hasAnyPhoto = Boolean(fotoFile) || hasExistingPhoto;
+
+  const handleSelectPhoto = (file: File | null) => {
+    if (!file) return;
+    setFotoFile(file);
+    setRemoveExistingFoto(false);
+  };
+
+  const handleRemovePhoto = () => {
+    setFotoFile(null);
+    if (initialMedication?.foto_caja_url) {
+      setRemoveExistingFoto(true);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -75,6 +105,7 @@ export function MedicationFormModal({
         fecha_expiracion_lote: fechaExp,
         umbral_alerta_dias: Math.max(0, Number(umbralAlerta) || 5),
         foto_file: fotoFile,
+        remove_foto: removeExistingFoto,
       });
       onClose();
     } catch (err) {
@@ -278,27 +309,68 @@ export function MedicationFormModal({
           </div>
 
           {/* Foto de caja */}
-          <div>
-            <label className="block text-sm font-medium text-stone-800 mb-1">
-              Foto de la caja (opcional)
-            </label>
-            <label className="min-h-12 px-4 rounded-xl border border-dashed border-stone-300 bg-stone-50 hover:bg-stone-100 flex items-center justify-center gap-2 text-sm font-medium text-stone-700 cursor-pointer">
-              <Camera className="w-5 h-5 text-teal-700" />
-              <span>
-                {fotoFile
-                  ? `Seleccionada: ${fotoFile.name}`
-                  : isEditing && initialMedication?.foto_caja_url
-                  ? 'Reemplazar foto de la caja'
-                  : 'Tomar o subir foto de la caja'}
-              </span>
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                onChange={(e) => setFotoFile(e.target.files?.[0] ?? null)}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-medium text-stone-800">
+                Foto de la caja (opcional)
+              </label>
+              {hasAnyPhoto && (
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  className="min-h-9 px-2.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Eliminar foto
+                </button>
+              )}
+            </div>
+
+            {fotoPreviewUrl ? (
+              <img
+                src={fotoPreviewUrl}
+                alt="Vista previa de la caja"
+                className="w-full h-40 object-cover rounded-xl border border-stone-200"
               />
-            </label>
+            ) : hasExistingPhoto ? (
+              <SignedImage
+                path={initialMedication?.foto_caja_url}
+                alt={`Foto actual de ${initialMedication?.nombre ?? 'la caja'}`}
+                className="w-full h-40 object-cover rounded-xl border border-stone-200"
+                enableFullscreen={false}
+              />
+            ) : null}
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="min-h-12 px-3 rounded-xl border border-dashed border-stone-300 bg-stone-50 hover:bg-stone-100 flex items-center justify-center gap-2 text-sm font-medium text-stone-700 cursor-pointer">
+                <Camera className="w-4 h-4 text-teal-700 shrink-0" />
+                <span>Tomar foto</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  onChange={(e) => {
+                    handleSelectPhoto(e.target.files?.[0] ?? null);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+
+              <label className="min-h-12 px-3 rounded-xl border border-dashed border-stone-300 bg-stone-50 hover:bg-stone-100 flex items-center justify-center gap-2 text-sm font-medium text-stone-700 cursor-pointer">
+                <ImageIcon className="w-4 h-4 text-teal-700 shrink-0" />
+                <span>Elegir de galería</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    handleSelectPhoto(e.target.files?.[0] ?? null);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
           </div>
 
           {error && (

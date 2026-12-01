@@ -29,19 +29,19 @@ const STATUS_STYLES: Record<
     badge: 'bg-red-100 text-red-900 border-red-200',
     border: 'border-l-4 border-l-red-600',
     dot: 'bg-red-600',
-    label: 'Comprar ya',
+    label: 'Por acabarse',
   },
   amarillo: {
     badge: 'bg-amber-100 text-amber-950 border-amber-200',
     border: 'border-l-4 border-l-amber-500',
     dot: 'bg-amber-500',
-    label: 'Planificar',
+    label: 'Reponer pronto',
   },
   verde: {
     badge: 'bg-emerald-100 text-emerald-900 border-emerald-200',
     border: 'border-l-4 border-l-emerald-600',
     dot: 'bg-emerald-600',
-    label: 'Cubierto',
+    label: 'Con stock',
   },
 };
 
@@ -78,28 +78,47 @@ export function DailyDashboard({
 
   return (
     <div className="space-y-4">
-      {/* Resumen Semáforo */}
-      <section
-        aria-label="Resumen de estado de medicamentos"
-        className="grid grid-cols-3 gap-2.5"
-      >
-        <div className="rounded-2xl bg-red-50 border border-red-200 p-3 text-center">
-          <div className="text-2xl font-extrabold text-red-700 leading-none">
-            {counts.rojo}
+      {/* Resumen de duración del stock */}
+      <section aria-label="Resumen de duración del stock" className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 px-0.5">
+          Duración estimada del stock
+        </p>
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="rounded-2xl bg-red-50 border border-red-200 px-2 py-3 text-center">
+            <div className="text-2xl font-extrabold text-red-700 leading-none">
+              {counts.rojo}
+            </div>
+            <div className="text-xs font-bold text-red-900 mt-1.5 leading-tight">
+              Por acabarse
+            </div>
+            <div className="text-[11px] font-medium text-red-700/80 mt-0.5">
+              ≤ 5 días
+            </div>
           </div>
-          <div className="text-xs font-semibold text-red-900 mt-1">Críticos</div>
-        </div>
-        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
-          <div className="text-2xl font-extrabold text-amber-700 leading-none">
-            {counts.amarillo}
+
+          <div className="rounded-2xl bg-amber-50 border border-amber-200 px-2 py-3 text-center">
+            <div className="text-2xl font-extrabold text-amber-700 leading-none">
+              {counts.amarillo}
+            </div>
+            <div className="text-xs font-bold text-amber-950 mt-1.5 leading-tight">
+              Reponer pronto
+            </div>
+            <div className="text-[11px] font-medium text-amber-800/80 mt-0.5">
+              6–10 días
+            </div>
           </div>
-          <div className="text-xs font-semibold text-amber-950 mt-1">Preventivos</div>
-        </div>
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-center">
-          <div className="text-2xl font-extrabold text-emerald-700 leading-none">
-            {counts.verde}
+
+          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-2 py-3 text-center">
+            <div className="text-2xl font-extrabold text-emerald-700 leading-none">
+              {counts.verde}
+            </div>
+            <div className="text-xs font-bold text-emerald-900 mt-1.5 leading-tight">
+              Con stock
+            </div>
+            <div className="text-[11px] font-medium text-emerald-800/80 mt-0.5">
+              +10 días
+            </div>
           </div>
-          <div className="text-xs font-semibold text-emerald-900 mt-1">Cubiertos</div>
         </div>
       </section>
 

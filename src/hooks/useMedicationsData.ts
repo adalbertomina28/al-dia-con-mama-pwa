@@ -10,7 +10,7 @@ import type {
   Prescription,
 } from '../types/database';
 import { calculateProjection, getTodayISO, round2 } from '../utils/inventory';
-import { uploadMedImage } from '../utils/images';
+import { deleteMedImage, uploadMedImage } from '../utils/images';
 
 export interface MedicationFormInput {
   nombre: string;
@@ -24,6 +24,7 @@ export interface MedicationFormInput {
   fecha_expiracion_lote: string;
   umbral_alerta_dias: number;
   foto_file?: File | null;
+  remove_foto?: boolean;
 }
 
 export interface PrescriptionFormInput {
@@ -202,6 +203,9 @@ export function useMedicationsData() {
     let fotoPath = med.foto_caja_url;
     if (input.foto_file) {
       fotoPath = await uploadMedImage(`boxes/${med.id}.jpg`, input.foto_file);
+    } else if (input.remove_foto && med.foto_caja_url) {
+      await deleteMedImage(med.foto_caja_url);
+      fotoPath = null;
     }
 
     const nextDosis = input.tipo === 'diario' ? Math.max(0, input.dosis_diaria) : 0;
